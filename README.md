@@ -1,50 +1,110 @@
 # Macro & Interest Rate Monitor
 
-A local dashboard for exploring U.S. inflation, Federal Reserve rates, and S&P 500 performance from January 2025 through October 2026. It includes interactive charts and dated notes that compare the series. October 2025 CPI is blank, and related inflation changes remain gaps.
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-Web%20App-000000?logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Analytics-150458?logo=pandas&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-Charts-3F4F75?logo=plotly&logoColor=white)
 
-## Run
+A full-stack, offline-capable analytics dashboard that explores how **CPI inflation**, the **Federal Funds Rate**, and **S&P 500 performance** move together from January 2025 through October 2026.
 
-Install the packages:
+## Overview
 
-python3 -m pip install flask pandas plotly
+Macro & Interest Rate Monitor loads monthly economic data from a local CSV, validates and stores it in SQLite, computes month-over-month changes with Pandas, and presents the results as interactive Plotly charts. Users can attach categorized research notes to the data, and a filtered JSON API exposes the same dataset programmatically.
 
-Start the app:
-
-python3 app.py
-
-Open http://127.0.0.1:5001
-
-Run the tests:
-
-python3 -m unittest discover -s tests
+> **Data Integrity Note:** October 2025 CPI is intentionally left null rather than estimated through interpolation. This keeps chart trends and month-over-month inflation calculations undistorted by synthetic values.
 
 ## Features
 
-- Filter the dashboard by month.
-- View CPI, federal funds rates, and S&P 500 monthly closes.
-- Compare month-over-month CPI and federal funds rate changes.
-- Add and save notes tagged Stocks, Policy, or General Observations.
-- Access filtered monthly data as JSON.
+- **Cross-market analytics:** A Pandas pipeline aligns multi-frequency economic series and computes month-over-month CPI percentage change and Federal Funds Rate change in percentage points.
+- **Interactive visualization:** Labeled Plotly line and grouped bar charts show inflation-to-equity co-movement and shifts in the rate environment.
+- **Persistent research notes:** A SQLite-backed annotation system (`macro.db`) stores chart-linked notes in three categories (**General Observations**, **Stocks**, and **Policy**) that survive restarts.
+- **Filtered REST API:** `GET /api/v1/rates` supports optional date-range filtering with strict validation and clear `200` / `400` responses.
+- **Automated testing:** A `unittest` suite covers endpoints, database persistence, and edge cases in isolation.
 
-## API
+## Tech Stack
 
-GET /api/v1/rates
+| Layer | Technology |
+| --- | --- |
+| Backend | Python, Flask |
+| Data processing | Pandas |
+| Storage | SQLite |
+| Visualization | Plotly |
+| Testing | unittest |
 
-Optional start and end parameters filter the results. Dates must use YYYY-MM-DD and be the first day of a month. The range includes both dates.
+## Quick Start
 
-Example:
+### 1. Install dependencies
 
-http://127.0.0.1:5001/api/v1/rates?start=2025-01-01&end=2025-03-01
+```bash
+python3 -m pip install flask pandas plotly
+```
 
-The response is a JSON list. Each record includes observation_date, cpi, fedfunds, sp500, cpi_mom_pct, and fedfunds_mom. Missing values appear as null. Invalid dates or a start date after the end date return status 400. No matching records return an empty list.
+### 2. Run the application
 
-## Project files
+```bash
+python3 app.py
+```
 
-- app.py: Flask dashboard and API
-- db/repository.py: SQLite data and note storage
-- services/pipeline.py: CSV loading and validation
-- services/analytics.py: Monthly change calculations
-- services/charts.py: Plotly charts
-- templates/index.html: Dashboard page
-- tests/test_app.py: Unit tests
-- data/macro_2025_2026.csv: Monthly CPI, federal funds, and S&P 500 data
+Open [http://127.0.0.1:5001](http://127.0.0.1:5001) in your browser.
+
+### 3. Run the tests
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+## API Reference
+
+### `GET /api/v1/rates`
+
+Returns monthly macroeconomic and equity records as a JSON array.
+
+**Query parameters**
+
+| Parameter | Required | Description |
+| --- | --- | --- |
+| `start` | No | Inclusive start date, formatted `YYYY-MM-DD`, first day of a month |
+| `end` | No | Inclusive end date, formatted `YYYY-MM-DD`, first day of a month |
+
+**Example request**
+
+```http
+GET http://127.0.0.1:5001/api/v1/rates?start=2025-01-01&end=2025-03-01
+```
+
+**Response fields (`200 OK`)**
+
+| Field | Description |
+| --- | --- |
+| `observation_date` | Month, formatted `YYYY-MM-DD` |
+| `cpi` | Consumer Price Index (`null` if missing) |
+| `fedfunds` | Effective Federal Funds Rate |
+| `sp500` | S&P 500 monthly close |
+| `cpi_mom_pct` | Month-over-month CPI percent change (`null` if missing) |
+| `fedfunds_mom` | Month-over-month Federal Funds Rate change, in percentage points |
+
+If no records match the requested range, the API returns an empty list (`[]`).
+
+**Errors (`400 Bad Request`)**
+
+Returned when a date is malformed, is not the first day of a month, or when `start` is later than `end`.
+
+## Data Handling
+
+- Source data lives in `macro_2025_2026.csv` and is validated row by row during ingestion.
+- Month-over-month values are calculated after alignment, so a missing observation produces a null result instead of a misleading figure.
+- Rates and notes are persisted in a local SQLite database, so the app runs fully offline.
+
+## Project Structure
+
+| File | Description |
+| --- | --- |
+| `app.py` | Flask dashboard routes, note form handling, and JSON API |
+| `index.html` | Dashboard UI and note submission form |
+| `repository.py` | SQLite storage and persistence for rates and notes (`macro.db`) |
+| `pipeline.py` | CSV ingestion and row validation |
+| `analytics.py` | Pandas calculations for month-over-month changes |
+| `charts.py` | Interactive Plotly line and grouped bar charts |
+| `test_app.py` | Unit tests for data handling, storage, and routes |
+| `macro_2025_2026.csv` | Monthly CPI, Federal Funds Rate, and S&P 500 dataset |

@@ -101,10 +101,10 @@ Returned when a date is malformed, is not the first day of a month, or when `sta
 | File | Description |
 | --- | --- |
 | `app.py` | Flask dashboard routes, note form handling, and JSON API |
-| `index.html` | Dashboard UI and note submission form |
+| `templates/index.html` | Dashboard UI and note submission form |
 | `repository.py` | SQLite storage and persistence for rates and notes (`macro.db`) |
 | `pipeline.py` | CSV ingestion and row validation |
 | `analytics.py` | Pandas calculations for month-over-month changes |
 | `charts.py` | Interactive Plotly line and grouped bar charts |
-| `test_app.py` | Unit tests for data handling, storage, and routes |
+| `tests/test_app.py` | Unit tests for data handling, storage, and routes |
 | `macro_2025_2026.csv` | Monthly CPI, Federal Funds Rate, and S&P 500 dataset |

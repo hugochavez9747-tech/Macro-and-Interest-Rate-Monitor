@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Macro &amp; Interest Rate Monitor</title>
+  <style>
+    body{font:16px system-ui;max-width:1050px;margin:2rem auto;padding:0 1rem;color:#18212b}
+    h1{margin-bottom:.2rem} .muted{color:#596675} .cards{display:flex;gap:1rem;flex-wrap:wrap}
+    .card,section{border:1px solid #d8dee6;border-radius:10px;padding:1rem;margin:1rem 0}
+    form{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end} label{display:grid;gap:.25rem}
+    input,select,textarea,button{font:inherit;padding:.5rem} .chart{overflow:auto}
+    li{margin:.5rem 0} table{border-collapse:collapse;width:100%} td,th{padding:.4rem;border-bottom:1px solid #ddd;text-align:left}
+  </style>
+</head>
+<body>
+  <h1>Macro &amp; Interest Rate Monitor</h1>
+  <p class="muted">U.S. inflation, Fed rates, policy, and market notes.</p>
+  <section><form method="get">
+    <label>Start month<input type="date" name="start" value="{{ start }}"></label>
+    <label>End month<input type="date" name="end" value="{{ end }}"></label>
+    <button>Filter</button><a href="/">Reset</a>
+  </form></section>
+  <div class="cards">
+    <div class="card">Months shown: <b>{{ stats.months }}</b></div>
+    <div class="card">Latest CPI index: <b>{{ '%.3f'|format(stats.latest_cpi) if stats.latest_cpi is not none else '—' }}</b></div>
+    <div class="card">Latest Fed funds: <b>{{ '%.2f%%'|format(stats.latest_rate) if stats.latest_rate is not none else '—' }}</b></div>
+  </div>
+  <p class="muted">October 2025 CPI is missing because of the federal shutdown; related CPI changes are left blank.</p>
+  {% for chart in charts %}<div class="chart">{{ chart|safe }}</div>{% endfor %}
+  <section><h2>Policy &amp; Market Notes</h2>
+    <p class="muted">Starter notes point out chart patterns at selected dates. They describe timing and do not imply cause.</p>
+    <form method="post" action="/notes">
+      <label>Date<input required type="date" name="date"></label>
+      <label>Category<select name="category">{% for item in categories %}<option>{{ item }}</option>{% endfor %}</select></label>
+      <label>Note<textarea required name="text" maxlength="1000"></textarea></label>
+      <button>Save note</button>
+    </form>
+    <ul>{% for note in notes %}<li><b>{{ note.date[:7] }} · {{ note.category }}</b> — {{ note.text }}</li>
+      {% else %}<li>No notes yet.</li>{% endfor %}</ul>
+  </section>
+</body></html>
